@@ -1,0 +1,38 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: final-ingress
+  namespace: public
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: isaac.kubelabs.dev
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: web-svc
+            port:
+              number: 80
+  - host: api.isaac.kubelabs.dev
+    http:
+      paths:
+      - path: /graphql
+        pathType: Prefix
+        backend:
+          service:
+            name: public-api-svc
+            port:
+              number: 80
+  - host: websocket.isaac.kubelabs.dev
+    http:
+      paths:
+      - path: /graphql
+        pathType: Prefix
+        backend:
+          service:
+            name: websocket-svc
+            port:
+              number: 80

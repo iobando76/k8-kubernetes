@@ -1,0 +1,56 @@
+kubectl apply -f manifests/07-public-api-service.yamlapiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web-deploy
+  namespace: public
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: web-app
+  template:
+    metadata:
+      labels:
+        app: web-app
+    spec:
+      containers:
+      - name: web-app
+        image: cachac/kubelabs:3.0
+        ports:
+        - containerPort: 8080
+
+        envFrom:
+        - configMapRef:
+            name: public-config
+
+        resources:
+          requests:
+            cpu: "50m"
+            memory: "64Mi"
+          limits:
+            cpu: "150m"
+            memory: "128Mi"
+
+        readinessProbe:
+          httpGet:
+            path: /
+            port: 8080
+          initialDelaySeconds: 5
+          periodSeconds: 10
+
+        livenessProbe:
+          httpGet:
+            path: /
+            port: 8080
+          initialDelaySeconds: 15
+          periodSeconds: 20
+
+        volumeMounts:
+        - name: app-storage
+          mountPath: /tmp/data
+
+      volumes:
+      - name: app-storage
+        persistentVolumeClaim:
+          claimName: app-pvc
+

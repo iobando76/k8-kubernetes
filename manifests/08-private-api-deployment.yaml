@@ -1,0 +1,32 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: private-api-deploy
+  namespace: private
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: private-api
+  template:
+    metadata:
+      labels:
+        app: private-api
+    spec:
+      containers:
+      - name: private-api
+        image: cachac/kubelabs_privateapi:1.0.2
+        ports:
+        - containerPort: 3002
+        envFrom:
+        - configMapRef:
+            name: private-config
+        - secretRef:
+            name: app-secret
+        resources:
+          requests:
+            cpu: "100m"
+            memory: "100Mi"
+          limits:
+            cpu: "200m"
+            memory: "200Mi"
